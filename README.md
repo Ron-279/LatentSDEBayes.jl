@@ -14,6 +14,7 @@ $$\text{Observations:} \qquad y_k \sim p\!\left(y \;\middle|\; \mathbf{x}(t_k),\
 
 $$\text{Goal:} \qquad p(\theta \mid y_1, \dots, y_T) \;=\; ?$$
 
+
 The **latent layer** is an SDE describing the hidden physics (e.g., pressure and annulus thickness inside a volcanic conduit). The **observation layer** maps the hidden state to measurable quantities with noise (e.g., lava lake height, SO₂ flux). Neither layer alone is sufficient — the SDE alone has no data, and the data alone has no physics. The state-space model couples them, and Bayes' theorem tells us how to update our beliefs about $\theta$ given the observations. The difficulty is that computing the marginal likelihood $p(y_{1:T} \mid \theta)$ requires integrating over all possible latent trajectories — an intractable integral in continuous state space. This package solves that using **sequential Monte Carlo** (particle filtering) to approximate the integral, wrapped inside **MCMC** to sample the posterior.
 
 **LatentSDEBayes.jl** lets you define both layers in Julia, then handles the hard part. You write the physics; the package runs the inference.
@@ -22,29 +23,9 @@ The **latent layer** is an SDE describing the hidden physics (e.g., pressure and
 
 ## Architecture
 
-```
-┌─────────────────────────── You define ───────────────────────────┐
-│                                                                  │
-│   drift!(du, model, u, θ, t) ──┐                                │
-│                                 ├──→ Latent SDE                  │
-│   diffusion!(g, model, u, θ, t)┘        │                       │
-│                                    propagate!                    │
-│                                   (EMStepper)                    │
-│                                          ↓                       │
-│                                    ┌──────────┐                  │
-│                                    │ Particle  │                 │
-│                                    │  Cloud    │                 │
-│                                    └────┬─────┘                  │
-│                                         │ weight                 │
-│   loglik_step(obs, yₖ, uₖ, θ, state) ──┘                       │
-│                                                                  │
-│         ┌──────────┐    ┌────────┐    ┌──────────┐               │
-│         │ pf_loglik│───→│  PMMH  │───→│ Posterior │              │
-│         │ (filter) │    │ (mcmc) │    │  Samples  │              │
-│         └──────────┘    └────────┘    └──────────┘               │
-│                                                                  │
-└─────────────────────── Package handles ──────────────────────────┘
-```
+<p align="center">
+  <img src="images/readme_diagram.png" width="800" title="Stochastic SDE Particle Filter">
+</p>
 
 **Source layout:**
 
