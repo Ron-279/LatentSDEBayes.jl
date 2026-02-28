@@ -189,8 +189,9 @@ function LatentSDEBayes.loglik_step(
 
     # ── Degassing channel (stateful: leaky integrator) ───
     drop  = obs_state.q2_prev - Q2                     # positive = decrease in Q2
-    drive = max(0.0, drop - obs.degas_thresh)           # deadband / noise gate
-    s_new = obs_state.s_prev * (1.0 - obs.degas_decay) + drive * obs.degas_scale
+    β = 10.0  # larger β → closer to ReLU TODO: check what is a good value of this parameter!
+    drive = (1/β) * log1p(exp(β * (drop - obs.degas_thresh)))
+    s_new = obs_state.s_prev * (1.0 - obs.degas_decay) + drive * obs.degas_scale # deadband / noise gate
 
     # Degassing likelihood (Student-t for heavy tails)
     z_D = (data_k.yD - s_new) / obs.degas_sigma

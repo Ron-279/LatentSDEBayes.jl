@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.20.22
+# v0.20.23
 
 using Markdown
 using InteractiveUtils
@@ -19,7 +19,8 @@ end
 # ╔═╡ 10000000-0003-0000-0000-000000000001
 begin
 	import Pkg
-	Pkg.activate(joinpath(@__DIR__, "..", ".."))  # LatentSDEBayes.jl repo root
+	# Pkg.activate(joinpath(@__DIR__, "..", ".."))  # LatentSDEBayes.jl repo root
+	Pkg.activate(@__DIR__)  # LatentSDEBayes.jl repo root
 end
 
 # ╔═╡ 10000000-0003-0000-0000-000000000002
